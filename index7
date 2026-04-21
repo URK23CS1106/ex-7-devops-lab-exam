@@ -1,0 +1,128 @@
+🚀 FULL STEP-BY-STEP (PowerShell)
+🟢 STEP 1: Go to your project folder
+cd C:\Users\USER\flask-docker-app
+🟢 STEP 2: Initialize Git (if not already)
+git init
+git branch -M main
+🟢 STEP 3: Make sure required files exist
+
+Run:
+
+dir
+
+You must have:
+
+app.py
+requirements.txt
+Dockerfile
+🟢 STEP 4: Create GitHub Actions workflow folder
+mkdir .github
+mkdir .github\workflows
+🟢 STEP 5: Create workflow file
+notepad .github\workflows\build-push.yml
+
+Paste this:
+
+name: Docker Build & Push
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/python-app:latest
+
+Save & close.
+
+🔐 STEP 6: Add Docker Hub credentials (VERY IMPORTANT)
+
+Go to your GitHub repo:
+
+👉 Settings → Secrets and variables → Actions → New repository secret
+
+Create:
+
+Secret 1
+Name: DOCKER_USERNAME
+Value: your Docker Hub username
+Secret 2
+Name: DOCKER_PASSWORD
+Value: your Docker Hub password or access token
+🟢 STEP 7: Add and commit files
+git add .
+git commit -m "Add Docker build & push workflow"
+🟢 STEP 8: Connect to GitHub repo
+git remote add origin https://github.com/URK23CS1106/myproject.git
+
+⚠️ If error:
+
+git remote set-url origin https://github.com/URK23CS1106/myproject.git
+🟢 STEP 9: Push to GitHub
+git push -u origin main
+🌐 STEP 10: Watch workflow run
+
+Go to your repo:
+
+👉 Click Actions tab
+👉 Open “Docker Build & Push”
+
+✅ EXPECTED RESULT
+
+Inside logs:
+
+✔️ Docker login success
+✔️ Image built
+✔️ Image pushed
+
+Final image:
+
+https://hub.docker.com/r/<your-username>/python-app
+🔄 STEP 11: Trigger again (optional)
+echo "# trigger" >> app.py
+git add .
+git commit -m "Trigger CI"
+git push
+⚠️ COMMON ERRORS
+❌ Login failed
+
+👉 Wrong Docker credentials → fix secrets
+
+❌ Push denied
+
+👉 Repository name mismatch
+
+Fix:
+
+tags: username/python-app:latest
+❌ Dockerfile missing
+
+👉 Ensure file exists in root
+
+🎯 FINAL FLOW
+Create workflow
+Add Docker secrets
+Push code
+GitHub Actions builds image
+Image pushed to Docker Hub
